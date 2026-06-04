@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Necessário para baixar os tiles do OpenStreetMap em runtime. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Localização do usuário no mapa (bolinha azul). -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="businga"
         android:name="${applicationName}"

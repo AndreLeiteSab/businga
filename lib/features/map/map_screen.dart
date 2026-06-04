@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/maringa_coords.dart';
@@ -57,6 +60,34 @@ class _MapScreenState extends State<MapScreen> {
     super.dispose();
   }
 
+  /// Pede permissão (se preciso), obtém a posição real e move o mapa até ela.
+  Future<void> _goToMyLocation() async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Ative a localização do dispositivo.')),
+      );
+      return;
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Permissão de localização negada.')),
+      );
+      return;
+    }
+
+    final pos = await Geolocator.getCurrentPosition();
+    if (!mounted) return;
+    _mapController.move(LatLng(pos.latitude, pos.longitude), 16);
+  }
+
   @override
   Widget build(BuildContext context) {
     final routes = _repository.getRoutes();
@@ -71,13 +102,28 @@ class _MapScreenState extends State<MapScreen> {
       floatingActionButton: Padding(
         // Empurra acima da legenda flutuante para não sobrepor.
         padding: const EdgeInsets.only(bottom: 64),
-        child: FloatingActionButton(
-          tooltip: 'Recentralizar',
-          onPressed: () => _mapController.move(
-            MaringaCoords.center,
-            MaringaCoords.defaultZoom,
-          ),
-          child: const Icon(Icons.my_location_rounded),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FloatingActionButton.small(
+              heroTag: 'fab-city',
+              tooltip: 'Centralizar em Maringá',
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.navy,
+              onPressed: () => _mapController.move(
+                MaringaCoords.center,
+                MaringaCoords.defaultZoom,
+              ),
+              child: const Icon(Icons.location_city_rounded),
+            ),
+            const SizedBox(height: 12),
+            FloatingActionButton(
+              heroTag: 'fab-me',
+              tooltip: 'Minha localização',
+              onPressed: _goToMyLocation,
+              child: const Icon(Icons.my_location_rounded),
+            ),
+          ],
         ),
       ),
       body: Stack(
@@ -144,6 +190,8 @@ class _MapScreenState extends State<MapScreen> {
                   );
                 },
               ),
+              // Bolinha azul com a localização real do usuário (GPS).
+              CurrentLocationLayer(),
             ],
           ),
           Positioned(
