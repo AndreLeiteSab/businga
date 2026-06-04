@@ -14,6 +14,8 @@ dependencies:
   provider: ^6.1.2           # Estado simples (notifica posição dos ônibus)
   intl: ^0.19.0              # Formatação de horários / cálculo de chegada
   shared_preferences: ^2.3.2 # Persistência local dos favoritos
+  geolocator: ^13.0.0        # Localização real do usuário (GPS + permissões)
+  flutter_map_location_marker: ^9.0.0 # Bolinha azul da localização no mapa
   cupertino_icons: ^1.0.8
 
 dev_dependencies:
