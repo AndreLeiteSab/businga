@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/transit_repository.dart';
@@ -6,6 +7,7 @@ import '../../models/bus_route.dart';
 import '../../models/bus_stop.dart';
 import '../../models/schedule.dart';
 import '../../services/arrival_service.dart';
+import '../../services/favorites_controller.dart';
 import '../../widgets/arrival_card.dart';
 import '../../widgets/branded_app_bar.dart';
 import '../../widgets/route_badge.dart';
@@ -24,7 +26,25 @@ class StopDetailScreen extends StatelessWidget {
     final schedules = _repository.schedulesForStop(stop.id);
 
     return Scaffold(
-      appBar: BrandedAppBar(title: stop.name, subtitle: 'Parada'),
+      appBar: BrandedAppBar(
+        title: stop.name,
+        subtitle: 'Parada',
+        actions: [
+          Consumer<FavoritesController>(
+            builder: (context, favorites, _) {
+              final fav = favorites.isStopFavorite(stop.id);
+              return IconButton(
+                icon: Icon(
+                  fav ? Icons.star_rounded : Icons.star_outline_rounded,
+                  color: fav ? AppColors.sun : Colors.white,
+                ),
+                tooltip: fav ? 'Remover dos favoritos' : 'Favoritar parada',
+                onPressed: () => favorites.toggleStop(stop.id),
+              );
+            },
+          ),
+        ],
+      ),
       body: schedules.isEmpty
           ? const _EmptyState()
           : ListView(

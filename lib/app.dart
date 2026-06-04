@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
 import 'features/map/map_screen.dart';
 import 'features/routes/routes_list_screen.dart';
+import 'services/home_controller.dart';
 
 class BusIngaApp extends StatelessWidget {
   const BusIngaApp({super.key});
@@ -19,32 +21,31 @@ class BusIngaApp extends StatelessWidget {
 }
 
 /// Casca com NavigationBar: Mapa | Linhas.
-class HomeShell extends StatefulWidget {
+///
+/// A aba ativa vive no [HomeController], para que outras telas possam pedir
+/// "ver no mapa" e a casca troque de aba automaticamente.
+class HomeShell extends StatelessWidget {
   const HomeShell({super.key});
 
   @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
-
-  late final List<Widget> _tabs = [
-    const MapScreen(),
-    RoutesListScreen(),
-  ];
-
-  @override
   Widget build(BuildContext context) {
+    final home = context.watch<HomeController>();
+
     return Scaffold(
-      body: IndexedStack(index: _index, children: _tabs),
+      body: IndexedStack(
+        index: home.currentTab,
+        children: const [
+          MapScreen(),
+          RoutesListScreen(),
+        ],
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: AppColors.divider)),
         ),
         child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          selectedIndex: home.currentTab,
+          onDestinationSelected: home.goToTab,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.map_outlined),

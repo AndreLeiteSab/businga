@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/transit_repository.dart';
 import '../../models/bus_route.dart';
+import '../../services/favorites_controller.dart';
+import '../../services/home_controller.dart';
 import '../../widgets/branded_app_bar.dart';
 import '../../widgets/route_badge.dart';
 import '../stops/stop_detail_screen.dart';
@@ -20,11 +23,50 @@ class RouteDetailScreen extends StatelessWidget {
     final stops = _repository.stopsOfRoute(route.id);
 
     return Scaffold(
-      appBar: BrandedAppBar(title: route.name, subtitle: route.code),
+      appBar: BrandedAppBar(
+        title: route.name,
+        subtitle: route.code,
+        actions: [
+          Consumer<FavoritesController>(
+            builder: (context, favorites, _) {
+              final fav = favorites.isRouteFavorite(route.id);
+              return IconButton(
+                icon: Icon(
+                  fav ? Icons.star_rounded : Icons.star_outline_rounded,
+                  color: fav ? AppColors.sun : Colors.white,
+                ),
+                tooltip: fav ? 'Remover dos favoritos' : 'Favoritar linha',
+                onPressed: () => favorites.toggleRoute(route.id),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           _RouteHeader(route: route, stopCount: stops.length),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () {
+                context.read<HomeController>().showRouteOnMap(route);
+                // Fecha as telas de detalhe e volta à casca (aba do mapa).
+                Navigator.popUntil(context, (r) => r.isFirst);
+              },
+              icon: const Icon(Icons.map_rounded),
+              label: const Text('Ver no mapa'),
+              style: FilledButton.styleFrom(
+                backgroundColor: route.color,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           Card(
             child: Padding(
