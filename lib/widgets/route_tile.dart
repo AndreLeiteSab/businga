@@ -7,8 +7,18 @@ import 'route_badge.dart';
 class RouteTile extends StatelessWidget {
   final BusRoute route;
   final VoidCallback onTap;
+  final bool isFavorite;
 
-  const RouteTile({super.key, required this.route, required this.onTap});
+  /// Se informado, exibe o botão de favoritar (estrela) antes do chevron.
+  final VoidCallback? onToggleFavorite;
+
+  const RouteTile({
+    super.key,
+    required this.route,
+    required this.onTap,
+    this.isFavorite = false,
+    this.onToggleFavorite,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +54,20 @@ class RouteTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onToggleFavorite != null)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    isFavorite
+                        ? Icons.star_rounded
+                        : Icons.star_outline_rounded,
+                    color: isFavorite ? AppColors.sun : AppColors.muted,
+                  ),
+                  tooltip: isFavorite
+                      ? 'Remover dos favoritos'
+                      : 'Adicionar aos favoritos',
+                  onPressed: onToggleFavorite,
+                ),
               const Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.muted,

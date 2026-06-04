@@ -6,6 +6,7 @@ import '../../core/constants/maringa_coords.dart';
 import '../../core/theme/app_theme.dart';
 import '../../data/repositories/transit_repository.dart';
 import '../../services/bus_simulator.dart';
+import '../../services/home_controller.dart';
 import '../../widgets/branded_app_bar.dart';
 import '../../widgets/bus_marker.dart';
 import '../../widgets/stop_marker.dart';
@@ -22,13 +23,38 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   final _mapController = MapController();
   final _repository = TransitRepository();
+  HomeController? _home;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       context.read<BusSimulator>().start();
+      _home = context.read<HomeController>()..addListener(_onHomeChanged);
+      _maybeFocusRoute(); // caso a rota tenha sido pedida antes do mapa montar
     });
+  }
+
+  void _onHomeChanged() => _maybeFocusRoute();
+
+  /// Se houver uma linha pendente (via "Ver no mapa"), enquadra o trajeto.
+  void _maybeFocusRoute() {
+    final route = _home?.consumeRouteToFocus();
+    if (route == null || route.path.isEmpty) return;
+    _mapController.fitCamera(
+      CameraFit.coordinates(
+        coordinates: route.path,
+        padding: const EdgeInsets.all(56),
+        maxZoom: MaringaCoords.maxZoom,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _home?.removeListener(_onHomeChanged);
+    super.dispose();
   }
 
   @override
